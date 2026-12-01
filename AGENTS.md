@@ -17,9 +17,25 @@ The Homebrew tap that installs [frodo-cli](https://github.com/rockcarver/frodo-c
 
 ## Decisions
 
-Accepted records are binding for humans and agents until a newer record supersedes them. If your task conflicts with one, stop and say so in the issue or pull request. A pull request that changes a decided behaviour adds or supersedes a record. Decisions for this repository alone go in [docs/decisions/](docs/decisions/README.md) (none yet). Decisions that span repositories are core records in [docs/decisions/core/](docs/decisions/core/): the same file in every repository they bind, cited as "core NNNN", and a weekly check compares the copies. This repository holds the ones that bind it: To write one, use the [record-a-decision](.claude/skills/record-a-decision/SKILL.md) skill.
+Accepted records are binding for humans and agents until a newer record supersedes them. If your task conflicts with one, stop and say so in the issue or pull request. A pull request that changes a decided behaviour adds or supersedes a record. Decisions for this repository alone go in [docs/decisions/](docs/decisions/README.md) (none yet); to write one, use the [record-a-decision](.claude/skills/record-a-decision/SKILL.md) skill, which Record Keeper installs. Decisions that span repositories are core records in [docs/decisions/core/](docs/decisions/core/): the same file in every repository they bind, cited as "core NNNN", and a weekly check compares the copies. Record Keeper does not read them; to write or change one, use the [record-a-core-decision](.claude/skills/record-a-core-decision/SKILL.md) skill. This repository holds the ones that bind it:
 
 - [core 0003](docs/decisions/core/0003-guidance-for-agents-and-contributors-lives-in-the-repository.md): superseded by [core 0026](https://github.com/rockcarver/frodo-cli/blob/main/docs/decisions/core/0026-agent-guidance-has-one-source-and-per-tool-copies-are-generated-from-it.md), which binds frodo-cli and frodo-lib, not this repository. What core 0003 decided still applies here: `AGENTS.md` is the single entry point and `CLAUDE.md` only imports it; accepted decision records bind humans and agents; guidance is public, with no credentials or tenant details.
 - [core 0008](docs/decisions/core/0008-homebrew-installs-prebuilt-release-binaries.md): The formulas install the prebuilt release zip for the user's OS and CPU, pinned by sha256; frodo-cli's pipeline generates and pushes them and nobody edits `Formula/*.rb` by hand.
 - [core 0017](docs/decisions/core/0017-security-reports-and-fixes-are-handled-privately-by-a-maintainer.md): Suspected vulnerabilities are reported privately (see `SECURITY.md`); a maintainer owns security reports and unsolicited security fixes, and coding agents and the Concierge do not act on them.
 - [core 0018](docs/decisions/core/0018-core-decision-records-are-kept-in-each-repository.md): A decision that binds more than one repository is one identical file in `core/` of every repository it binds; a change to one is made in every repository it binds, in the same change set.
+
+<!-- record-keeper:begin -->
+<!-- Managed by Record Keeper: the updater rewrites everything between the two markers, so a change made here is lost. Change the text in the kit. -->
+## Decision records
+
+Lasting decisions are kept as records in the folder named by `folder` in `.github/record-keeper/settings.yml` (`docs/decisions` when the setting is absent). Read its `README.md` and its index before you change behaviour that a record may cover.
+
+- An accepted record binds people and coding agents. Never edit one. It changes only by a new record that supersedes it, by an erratum, or by an entry in its deviations section, and the owners approve all three.
+- If your task conflicts with an accepted record, stop and say so in the issue or pull request. Do not work around the record.
+- A pull request that changes a decided behaviour adds a record, or supersedes the old one, in the same pull request.
+- To propose a decision, follow the `record-a-decision` skill in `.claude/skills/record-a-decision/SKILL.md`. Write the record with the status `proposed`.
+- Never accept or seal a record. Accepting is an act of the owners, made in their own pull request.
+- Numbers of records are never reused, and a record is never deleted, renamed or renumbered.
+- Before you push a change to a record, run `node .github/record-keeper/record-keeper.mjs validate` (give the folder when it is not `docs/decisions`).
+- Keep secrets, credentials, tenant names and personal data out of a record: it, its history and its pull request are read by many people.
+<!-- record-keeper:end -->

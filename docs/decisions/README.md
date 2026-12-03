@@ -8,7 +8,7 @@ This folder holds the decisions that concern **this tap only**. There are none y
 
 - An accepted record is binding for humans and agents until a newer record supersedes it. An agent whose task conflicts with one stops and says so in the issue or pull request.
 - Only lasting decisions get a record: something you would be surprised to see reversed without discussion. Not minor implementation notes or routine refactors.
-- An accepted record is not edited, except for typos and for a `Known deviations` section, a status note that may be added, edited or removed, without a new record, in the pull request that fixes the deviation or opens its tracking issue ([core 0018](core/0018-core-decision-records-are-kept-in-each-repository.md)). A changed decision is a new record: set the old record's status to `superseded by NNNN` and update the index.
+- An accepted record is never edited. It changes only by a record that lists it in `supersedes:`, by an erratum (a typo, a broken link) or by an entry in its `Known deviations` section, and the owners approve all three: this is the rule of Record Keeper, which [the `record-a-decision` skill](../../.claude/skills/record-a-decision/SKILL.md) says in full. Records in `core/` follow [core 0029](core/0029-core-decision-records-live-in-each-repository-outside-the-record-keeper-kit.md). Never write `accepted` or `seal:` in a record: accepting is an act of the owners.
 - A pull request that changes a decided behaviour adds or supersedes a record in the same pull request.
 - Records are public. No credentials, tenant names, security-incident details or personal information.
 - Write a record so it stays true: state the rule, not a value that changes. Leave out "currently", "now", "the latest" and any current version, count, size or line number. Say "e.g." or "for example" when an example helps, and date a fact that explains the decision ("on 2026-10-24 the pin was ..."). An accepted record is not edited to keep up with such a fact, so it must not contain one.
@@ -16,13 +16,13 @@ This folder holds the decisions that concern **this tap only**. There are none y
 
 ## Writing one
 
-Copy `template.md` to `NNNN-short-title.md` (the next number, starting at 0001), fill it in (aim for under 40 lines) and add a row to the index. Besides the three required sections, a record may have `## Known deviations` and `## Alternatives considered`. `node .github/scripts/validate-decision-records.mjs docs/decisions` checks this folder and its `core/` folder; CI runs the same check.
+Copy `template.md` to `NNNN-short-title.md` (the next number, starting at 0001), write the status `proposed` and add a row to the index. Aim for under 40 lines; 60 is the limit, not counting a `Known deviations` or `Errata` section. A record has the sections `Context and problem statement`, `Decision` and `Consequences`, and may have `Known deviations`, `Alternatives considered` and `Errata`, in that order. `node .github/record-keeper/record-keeper.mjs validate docs/decisions --shared-folder core` checks this folder, and the check `Records integrity` judges a pull request that touches the records. The core records are checked by `node .github/scripts/validate-decision-records.mjs docs/decisions/core`, which CI runs.
 
 ## Core decisions
 
-Core records bind more than one repository: the same file sits in the `core/` folder of every repository it binds and is cited as "core NNNN". This tap holds only the core records that bind it, plus core 0018, the rule for core records, so the numbers in `core/` have gaps here; a core record that binds this tap is added in the same change set as in the other repositories, and the weekly `Core records drift` workflow compares each file here with the same file in frodo-cli's `docs/decisions/core/`.
+Core records bind more than one repository: the same file sits in the `core/` folder of every repository it binds and is cited as "core NNNN". This tap holds only the core records that bind it, plus core 0018 as history, so the numbers in `core/` have gaps here; a core record that binds this tap is added in the same change set as in the other repositories, and the weekly `Core records drift` workflow compares each file here with the same file in frodo-cli's `docs/decisions/core/`.
 
-The records below are numbered apart from this folder's own records, and a change to one is made in every repository it binds ([core 0018](core/0018-core-decision-records-are-kept-in-each-repository.md)). `.github/scripts/validate-decision-records.mjs` checks their front matter, their sentence in this table and that they bind this tap.
+The records below are numbered apart from this folder's own records ([core 0029](core/0029-core-decision-records-live-in-each-repository-outside-the-record-keeper-kit.md)). Record Keeper does not read `core/`; `.github/scripts/validate-decision-records.mjs` checks the front matter of the records, their sentence in this table and that they bind this tap.
 
 | Number | Title | Status | Applies to | Rule |
 | - | - | - | - | - |

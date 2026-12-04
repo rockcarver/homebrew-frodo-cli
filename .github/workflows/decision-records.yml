@@ -1,7 +1,8 @@
 name: Decision records
 
-# Validates the front matter, sections and index of docs/decisions and its core/ folder, and
-# self-tests the validator and the core records drift check. No dependencies.
+# Validates the core records in docs/decisions/core (front matter, sections, index rows), and
+# self-tests the validator and the core records drift check. The records of docs/decisions
+# itself are checked by Record Keeper, not here. No dependencies.
 on:
   pull_request:
     paths:
@@ -32,5 +33,5 @@ jobs:
           node-version: 22
       - name: Self-test the validator and the drift check
         run: node --test .github/scripts/validate-decision-records.test.mjs .github/scripts/check-core-records-drift.test.mjs
-      - name: Validate the records
-        run: node .github/scripts/validate-decision-records.mjs docs/decisions
+      - name: Validate the core records
+        run: node .github/scripts/validate-decision-records.mjs docs/decisions/core

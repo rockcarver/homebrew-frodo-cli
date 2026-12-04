@@ -2,9 +2,9 @@
 // Compares the core decision records of this repository (docs/decisions/core/)
 // with the same folder of frodo-cli (docs/decisions/core/). A core record is
 // one file kept identical in every repository it binds
-// (docs/decisions/core/0018-core-decision-records-are-kept-in-each-repository.md),
+// (docs/decisions/core/0029-core-decision-records-live-in-each-repository-outside-the-record-keeper-kit.md),
 // so any difference in a file is drift. This tap holds only the core records
-// that bind it (and core 0018), so frodo-cli may hold more files than this
+// that bind it (and core 0018 as history), so frodo-cli may hold more files than this
 // repository does: those are fine, unless the record's `repos:` lists this
 // repository, in which case it is missing here.
 //

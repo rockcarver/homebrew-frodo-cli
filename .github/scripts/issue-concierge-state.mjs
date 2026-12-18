@@ -206,13 +206,17 @@ export function spend(comments, { now, days = 7 }) {
 const FAILED = new Set(['failure', 'timed_out', 'startup_failure']);
 
 /**
- * The workflows are named "Issue Concierge <code> <Name>". Before the product took its name they were "Concierge <code> <Name>",
- * and the runs of the last days still carry that one, so both are the Concierge's.
+ * The workflows that stay files are named "Issue Concierge <code> <Name>", and the entry workflow that holds the plain handlers as
+ * jobs is named "Issue Concierge" alone, so the prefix may end the name. Before the product took its name they were "Concierge <code>
+ * <Name>", and the runs of the last days still carry that one, so both are the Concierge's.
  */
-export const GATE_PREFIX = /^(?:Issue )?Concierge /;
+export const GATE_PREFIX = /^(?:Issue )?Concierge(?: |$)/;
 
-/** A workflow name without the product's prefix: "1a ▸ Issue Worker". The same under either prefix. */
-export const shortGateName = (name) => String(name || '').replace(GATE_PREFIX, '');
+/** A workflow name without the product's prefix: "1a ▸ Issue Worker", the same under either prefix. The entry workflow keeps its name. */
+export const shortGateName = (name) => {
+  const full = String(name || '');
+  return full.replace(GATE_PREFIX, '') || full;
+};
 
 /**
  * The health of the gates from their runs: when each last succeeded, and which failed in the last `days` days.
@@ -234,6 +238,28 @@ export function runHealth(runs, { now, days = 7 }) {
     .map((r) => ({ name: r.name, at: Date.parse(r.created_at), url: r.html_url }))
     .sort((a, b) => b.at - a.at);
   return { lastGood: [...lastGood.values()].sort((a, b) => shortGateName(a.name).localeCompare(shortGateName(b.name))), failures };
+}
+
+/**
+ * Runs of the event `pull_request_target` that ended `startup_failure` in the last `days` days, in any workflow: GitHub did not
+ * start them. In a public repository the usual cause is its default policy for that event, which an Actions event policy lifts
+ * (docs/deployment.md). Unlike runHealth this is not limited to the Concierge's workflows: the Record Keeper's check, or a workflow
+ * of the repository's own, is refused the same way. A refused run of another event is not counted, nor is a failure of one that started.
+ * runs: [{ name, event, conclusion, created_at }], the newest 300 at most (the listing of status-issue.mjs reads three pages of 100), so in a
+ * repository that starts more runs than that the older part of the seven days is not seen and the count is a lower bound.
+ * Returns { count, workflows: [{ name, count }] }, the workflow with most runs first.
+ */
+export function policyBlocked(runs, { now, days = 7 }) {
+  const counts = new Map();
+  let count = 0;
+  for (const r of runs) {
+    if (r.event !== 'pull_request_target' || r.conclusion !== 'startup_failure' || Date.parse(r.created_at) < now - days * 86400000) continue;
+    count += 1;
+    const name = String(r.name || '');
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  const workflows = [...counts].map(([name, n]) => ({ name, count: n })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  return { count, workflows };
 }
 
 /** The pin file's source, version and channel. */

@@ -1,8 +1,9 @@
 class FrodoCliNext < Formula
   desc "Command-line interface to manage ForgeRock Identity Cloud"
   homepage "https://github.com/rockcarver/frodo-cli#readme"
-  version "5.0.0-49"
+  version "5.0.0-pre.50"
   license "MIT"
+  version_scheme 1
 
   livecheck do
     url :stable
@@ -18,29 +19,29 @@ class FrodoCliNext < Formula
 
   on_macos do
     if Hardware::CPU.arm64?
-      url "https://github.com/rockcarver/frodo-cli/releases/download/v5.0.0-49/frodo-macos-arm64-5.0.0-49.zip"
-      sha256 "382b8dea5cccf53d3b91a67085ad886e580b977e4f4dc452f062560df27b8937"
+      url "https://github.com/rockcarver/frodo-cli/releases/download/v5.0.0-50/frodo-macos-arm64-5.0.0-50.zip"
+      sha256 "004884d5c8fc21110ad9240ae315faca249a507b6c3d84a8765ebad119819b5d"
     end
   end
 
   on_macos do
     if Hardware::CPU.intel?
-      url "https://github.com/rockcarver/frodo-cli/releases/download/v5.0.0-49/frodo-macos-intel-5.0.0-49.zip"
-      sha256 "6781aa0522fa37fa41acb3475f059df4e2d7d03a6a61a1e4fdbd68dbd4703b83"
+      url "https://github.com/rockcarver/frodo-cli/releases/download/v5.0.0-50/frodo-macos-intel-5.0.0-50.zip"
+      sha256 "be4b71aace3c9726b668770192e201dbc245361a615786b53b3d19bd4d71aa73"
     end
   end
 
   on_linux do
     if Hardware::CPU.arm64?
-      url "https://github.com/rockcarver/frodo-cli/releases/download/v5.0.0-49/frodo-linux-arm64-5.0.0-49.zip"
-      sha256 "ebb8e1ca5184cc0a2032c4c1a60ed75b9c21e29ca18e9783b33bcb2bb5634c35"
+      url "https://github.com/rockcarver/frodo-cli/releases/download/v5.0.0-50/frodo-linux-arm64-5.0.0-50.zip"
+      sha256 "19ecb61774e83ec713d276d80390a655331ae73a8a0ac440fbcbfaecd0ca023c"
     end
   end
 
   on_linux do
     if Hardware::CPU.intel?
-      url "https://github.com/rockcarver/frodo-cli/releases/download/v5.0.0-49/frodo-linux-x64-5.0.0-49.zip"
-      sha256 "829248714a1893b6278f64a2e3d8b158974a3f04b4730ed5f37fcc8abce7943e"
+      url "https://github.com/rockcarver/frodo-cli/releases/download/v5.0.0-50/frodo-linux-x64-5.0.0-50.zip"
+      sha256 "f42b9119f2ef7ae2a033042313d933a19a12bdbc526a6dde8b93a8d4f592d3a2"
     end
   end
   def pre_install_guard

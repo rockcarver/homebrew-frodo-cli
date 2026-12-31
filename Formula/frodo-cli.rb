@@ -1,13 +1,8 @@
-require "language/node"
-
 class FrodoCli < Formula
   desc "Command-line interface to manage ForgeRock Identity Cloud"
   homepage "https://github.com/rockcarver/frodo-cli#readme"
-  url "https://github.com/rockcarver/frodo-cli.git",
-    branch: "main",
-    tag: "v4.18.0"
+  version "5.0.0"
   license "MIT"
-  head "https://github.com/rockcarver/frodo-cli.git", branch: "main"
 
   livecheck do
     url :stable
@@ -21,29 +16,51 @@ class FrodoCli < Formula
   # Must not look past the version token: the build timestamp contains dashes too.
   CLI_PRERELEASE_LINE = /^cli: v\d+\.\d+\.\d+-\S+/
 
-  depends_on "node@24"
+  on_macos do
+    if Hardware::CPU.arm64?
+      url "https://github.com/rockcarver/frodo-cli/releases/download/v5.0.0/frodo-macos-arm64-5.0.0.zip"
+      sha256 "925712dfe05dc1b670da461bc6fd2843b7df9308d3bdae2348329289fb95d755"
+    end
+  end
+
+  on_macos do
+    if Hardware::CPU.intel?
+      url "https://github.com/rockcarver/frodo-cli/releases/download/v5.0.0/frodo-macos-intel-5.0.0.zip"
+      sha256 "e19bf1276376d0ba5c7add40e13de56de46099ca129ff23f54fbc3e7d505670c"
+    end
+  end
+
+  on_linux do
+    if Hardware::CPU.arm64?
+      url "https://github.com/rockcarver/frodo-cli/releases/download/v5.0.0/frodo-linux-arm64-5.0.0.zip"
+      sha256 "07e701dbfcea4293ba3281460ebb7da1d5eaa346f326e5887f178373bcb1e6a9"
+    end
+  end
+
+  on_linux do
+    if Hardware::CPU.intel?
+      url "https://github.com/rockcarver/frodo-cli/releases/download/v5.0.0/frodo-linux-x64-5.0.0.zip"
+      sha256 "7f9d2a60ca584d339c22440309dd48386c41b94c1343855c5e62ff86610c4cc4"
+    end
+  end
+  def pre_install_guard
+    if File.exist?("#{HOMEBREW_PREFIX}/bin/frodo") &&
+       `#{HOMEBREW_PREFIX}/bin/frodo -v` =~ CLI_PRERELEASE_LINE
+      odie "frodo-cli next/latest/unstable pre-release already installed, run 'brew uninstall frodo-cli-next' first and then re-install this."
+    end
+  end
 
   def install
-    if File.exist?("#{HOMEBREW_PREFIX}/bin/frodo")
-      existingTest=`#{HOMEBREW_PREFIX}/bin/frodo -v` =~ CLI_PRERELEASE_LINE
-      odie "frodo-cli next/latest/unstable pre-release already installed, run 'brew uninstall frodo-cli-next' first and then re-install this." unless existingTest.nil?
-    end
-    ohai "Installing STABLE release of #{name}"
-    system "npm", "install"
-    system "npm", "run", "build:binary"
-    odie "homebrew install: frodo binary not found, possible cause is that the build step failed..." if (!File.exist?("#{buildpath}/frodo"))
-    output = `#{buildpath}/frodo -v`
-    odie "homebrew install: running \"frodo -v\" failed" if ($? != 0 || !output.match?(CLI_VERSION_LINE))
-    ret = `#{buildpath}/frodo -h 2>/dev/null`
-    odie "help...." if ($? != 0)
-    rm_f "#{HOMEBREW_PREFIX}/bin/frodo"
-    # on_macos do
-    bin.install Dir["#{buildpath}/frodo"]
-    # end
-    ohai "Installed STABLE release of #{name}"
+    pre_install_guard
+    # The pipeline builds, tests, signs and notarizes the binary in the
+    # release zip - install exactly that artifact instead of building a
+    # second, untested binary from source on the user's machine.
+    bin.install "frodo"
   end
 
   test do
-    raise "Test not implemented."
+    output = shell_output("#{bin}/frodo -v")
+    assert_match CLI_VERSION_LINE, output
+    shell_output("#{bin}/frodo -h 2>/dev/null")
   end
 end
